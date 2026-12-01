@@ -57,5 +57,34 @@ function renderSuppliers(){let list=document.getElementById('supplierList'),opts
 function deleteSupplier(i){if(confirm('Supprimer ce fournisseur ?')){suppliers.splice(i,1);saveSuppliers()}}
 document.getElementById('supplierForm').addEventListener('submit',e=>{e.preventDefault();let name=document.getElementById('supplierName').value.trim();if(suppliers.some(f=>f.name.toLowerCase()===name.toLowerCase())){alert('Ce fournisseur existe déjà.');return}suppliers.push({name,contact:document.getElementById('supplierContact').value.trim(),phone:document.getElementById('supplierPhone').value.trim(),email:document.getElementById('supplierEmail').value.trim(),address:document.getElementById('supplierAddress').value.trim(),notes:document.getElementById('supplierNotes').value.trim()});saveSuppliers();e.target.reset();alert('Fournisseur enregistré.')});
 document.getElementById('repairDate').value=new Date().toISOString().slice(0,10);renderStock();renderRepairs();refreshRepairPartsSelect();renderSuppliers();renderOrders();renderOrderDraft();document.getElementById('orderDate').value=new Date().toISOString().slice(0,10);renderRepairPartsDraft();renderMachines();refreshRepairMachineSelect();renderClients();refreshClientSuggestions();
-refreshRepairMachineSelect();\nconst BAHIA_BACKUP_KEYS=[KEY,REPAIR_KEY,MACHINE_KEY,CLIENT_KEY,SUPPLIER_KEY,ORDER_KEY,MOVE_KEY];\nfunction exportBahiaBackup(){\n  const data={app:"Bahia Café",formatVersion:1,createdAt:new Date().toISOString(),data:{}};\n  BAHIA_BACKUP_KEYS.forEach(k=>{data.data[k]=localStorage.getItem(k)??"[]"});\n  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});\n  const url=URL.createObjectURL(blob);\n  const a=document.createElement("a");a.href=url;\n  a.download="Bahia_Cafe_Sauvegarde_"+new Date().toISOString().slice(0,10)+".json";\n  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);\n  alert("Sauvegarde téléchargée. Conserve ce fichier en lieu sûr.");\n}\ndocument.getElementById("backupFile").addEventListener("change",async function(e){\n  const file=e.target.files&&e.target.files[0];if(!file)return;\n  try{\n    const backup=JSON.parse(await file.text());\n    if(!backup||backup.app!=="Bahia Café"||!backup.data)throw new Error("Fichier de sauvegarde Bahia Café invalide.");\n    for(const k of BAHIA_BACKUP_KEYS){\n      if(typeof backup.data[k]!=="string")throw new Error("Sauvegarde incomplète : "+k);\n      const parsed=JSON.parse(backup.data[k]);\n      if(!Array.isArray(parsed))throw new Error("Données invalides : "+k);\n    }\n    if(!confirm("Restaurer cette sauvegarde ? Les données actuelles de Bahia Café seront remplacées."))return;\n    BAHIA_BACKUP_KEYS.forEach(k=>localStorage.setItem(k,backup.data[k]));\n    alert("Sauvegarde restaurée. La page va se recharger.");\n    location.reload();\n  }catch(err){alert("Impossible de restaurer : "+err.message);}\n  finally{e.target.value="";}\n});\n
+refreshRepairMachineSelect();
+const BAHIA_BACKUP_KEYS=[KEY,REPAIR_KEY,MACHINE_KEY,CLIENT_KEY,SUPPLIER_KEY,ORDER_KEY,MOVE_KEY];
+function exportBahiaBackup(){
+  const data={app:"Bahia Café",formatVersion:1,createdAt:new Date().toISOString(),data:{}};
+  BAHIA_BACKUP_KEYS.forEach(k=>{data.data[k]=localStorage.getItem(k)??"[]"});
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;
+  a.download="Bahia_Cafe_Sauvegarde_"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  alert("Sauvegarde téléchargée. Conserve ce fichier en lieu sûr.");
+}
+document.getElementById("backupFile").addEventListener("change",async function(e){
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  try{
+    const backup=JSON.parse(await file.text());
+    if(!backup||backup.app!=="Bahia Café"||!backup.data)throw new Error("Fichier de sauvegarde Bahia Café invalide.");
+    for(const k of BAHIA_BACKUP_KEYS){
+      if(typeof backup.data[k]!=="string")throw new Error("Sauvegarde incomplète : "+k);
+      const parsed=JSON.parse(backup.data[k]);
+      if(!Array.isArray(parsed))throw new Error("Données invalides : "+k);
+    }
+    if(!confirm("Restaurer cette sauvegarde ? Les données actuelles de Bahia Café seront remplacées."))return;
+    BAHIA_BACKUP_KEYS.forEach(k=>localStorage.setItem(k,backup.data[k]));
+    alert("Sauvegarde restaurée. La page va se recharger.");
+    location.reload();
+  }catch(err){alert("Impossible de restaurer : "+err.message);}
+  finally{e.target.value="";}
+});
+
 </script></body></html>
